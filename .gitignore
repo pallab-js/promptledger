@@ -29,3 +29,11 @@ yarn-error.log*
 .vscode/
 *.swp
 *.swo
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Generated
+graphify-out/
+.archify/
