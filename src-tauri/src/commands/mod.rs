@@ -295,12 +295,11 @@ pub async fn execute_run(
                 first_token = Some(Instant::now());
               }
               raw_output.push_str(&text);
-              let (redacted, _) = redact(&text);
               let _ = app.emit(
                 "run:chunk",
                 ChunkEvent {
                   run_id: run_id.clone(),
-                  text: redacted,
+                  text,
                 },
               );
             }

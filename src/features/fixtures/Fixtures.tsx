@@ -29,7 +29,7 @@ function downloadFile(filename: string, contents: string, mime: string): void {
   anchor.href = url;
   anchor.download = filename;
   anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
 function formatDate(value: string): string {

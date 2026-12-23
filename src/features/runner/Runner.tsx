@@ -209,7 +209,7 @@ export function Runner({ onCompleted }: RunnerProps) {
 
   const handleSend = () => {
     const content = input.trim();
-    if (!content || running) return;
+    if (!content || running || cancelling) return;
     lastSubmissionRef.current = { content, systemPrompt, history: messages };
     void submit(content, systemPrompt, messages, true);
   };

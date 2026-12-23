@@ -132,10 +132,9 @@ impl Provider for AnthropicProvider {
 fn anthropic_body(req: &RunRequest) -> Value {
   let mut body = Map::new();
   body.insert("model".to_string(), json!(req.model));
-  body.insert(
-    "max_tokens".to_string(),
-    json!(req.params.max_tokens.unwrap_or(1024)),
-  );
+  if let Some(value) = req.params.max_tokens {
+    body.insert("max_tokens".to_string(), json!(value));
+  }
   body.insert("messages".to_string(), json!(req.messages));
   body.insert("stream".to_string(), json!(true));
   if let Some(value) = req.params.temperature {

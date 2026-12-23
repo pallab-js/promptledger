@@ -440,7 +440,9 @@ function EvaluationHistory({ evaluations, onDelete }: EvaluationHistoryProps) {
         {evaluations.map((evaluation) => (
           <Card key={evaluation.id} className="p-3 border-l-4 border-slate-200">
             <div className="flex flex-wrap items-center gap-2 text-sm mb-1">
-              <span className="font-medium">{VERDICT_LABELS[evaluation.verdict as Verdict]}</span>
+              <span className="font-medium">
+                {evaluation.verdict ? VERDICT_LABELS[evaluation.verdict as Verdict] : 'No verdict'}
+              </span>
               <span className="text-slate-500">{evaluation.rubric}</span>
               <span className="text-slate-500">{formatDate(evaluation.created_at)}</span>
             </div>

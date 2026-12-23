@@ -8,6 +8,7 @@ use super::{RunMetrics, Usage};
 pub fn client() -> Result<Client, String> {
   Client::builder()
     .connect_timeout(std::time::Duration::from_secs(10))
+    .timeout(std::time::Duration::from_secs(120))
     .build()
     .map_err(|e| format!("failed to build HTTP client: {e}"))
 }

@@ -1,8 +1,11 @@
 {
   "identifier": "default",
   "description": "Default capability set",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
-    "core:default"
+    "core:default",
+    "core:event:default"
   ]
 }

@@ -24,10 +24,14 @@ export function Prompts() {
 
   const handleCreate = async () => {
     if (!title.trim()) return;
-    await createPrompt({ title, content });
-    setTitle('');
-    setContent('');
-    await refresh();
+    try {
+      await createPrompt({ title, content });
+      setTitle('');
+      setContent('');
+      await refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
   };
 
   const handleDelete = async (id: string) => {

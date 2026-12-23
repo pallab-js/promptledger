@@ -13,7 +13,7 @@ pub fn prompt_create(conn: &Connection, title: &str, content: &str) -> rusqlite:
         "INSERT INTO prompts (id,title,content,variables,created_at,updated_at) VALUES (?1,?2,?3,'[]',?4,?4)",
         params![id, title, content, now],
     )?;
-    prompt_get(conn, &id).map(|p| p.expect("just inserted"))
+    prompt_get(conn, &id)?.ok_or_else(|| rusqlite::Error::QueryReturnedNoRows)
 }
 
 pub fn prompt_list(conn: &Connection) -> rusqlite::Result<Vec<Prompt>> {
@@ -55,7 +55,7 @@ pub fn run_create(
         "INSERT INTO runs (id,prompt_id,endpoint_id,model,params,output,latency_ms,created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
         params![id, prompt_id, endpoint_id, model, params, output, latency_ms, now],
     )?;
-    run_get(conn, &id).map(|r| r.expect("just inserted"))
+    run_get(conn, &id)?.ok_or_else(|| rusqlite::Error::QueryReturnedNoRows)
 }
 
 pub fn run_list(conn: &Connection, prompt_id: Option<&str>) -> rusqlite::Result<Vec<Run>> {
@@ -97,7 +97,7 @@ pub fn run_create_full(conn: &Connection, input: NewRun<'_>) -> rusqlite::Result
   if standalone {
     conn.execute("PRAGMA foreign_keys = OFF", [])?;
     let result = insert_run(conn, prompt_id, endpoint_id, &input);
-    conn.execute("PRAGMA foreign_keys = ON", [])?;
+    let _ = conn.execute("PRAGMA foreign_keys = ON", []);
     result
   } else {
     insert_run(conn, prompt_id, endpoint_id, &input)
@@ -234,7 +234,7 @@ fn map_evaluation(row: &Row<'_>) -> rusqlite::Result<Evaluation> {
     rubric: row.get(3)?,
     verdict: row.get(4)?,
     rubric_notes: row.get(5)?,
-    tags: serde_json::from_str(&tags_raw).unwrap_or_default(),
+    tags: serde_json::from_str(&tags_raw).map_err(|e| rusqlite::Error::InvalidColumnType(6, e.to_string(), rusqlite::types::Type::Text))?,
     created_at: row.get(7)?,
   })
 }
@@ -479,7 +479,7 @@ fn map_suite(row: &Row<'_>) -> rusqlite::Result<Suite> {
     id: row.get(0)?,
     name: row.get(1)?,
     description: row.get(2)?,
-    tags: serde_json::from_str(&tags_raw).unwrap_or_default(),
+    tags: serde_json::from_str(&tags_raw).map_err(|e| rusqlite::Error::InvalidColumnType(3, e.to_string(), rusqlite::types::Type::Text))?,
     created_at: row.get(4)?,
     run_count: row.get(5)?,
   })
